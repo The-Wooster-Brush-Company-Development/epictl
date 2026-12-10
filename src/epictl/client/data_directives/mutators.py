@@ -163,6 +163,9 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         # determine if manifest already has a corresponding bpm in the system
         is_created = True
         bpm_id = manifest_data["bpmConfig"].get("DirectiveID", "")
+
+        # print(f"old manifest data: {json.dumps(table_data[1], indent=2)}")
+
         # if bpm_id:  # if the bpm id is not empty
         #     try:
         #         self.describe(
@@ -176,6 +179,10 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         #             is_created = False  # if error, bpm has not been created yet
         #         else:
         #             raise Exception(f"Error getting bpm to update: {e}")
+
+        # print(json.dumps(table_data, indent=2))
+        # print("--------------------------------")
+
         try:
             self.describe(
                 entity_type=entity_type,
@@ -196,7 +203,7 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
 
             payload = {
                 "bpMethodCode": table_data[0][0]["BpMethodCode"],
-                "directiveType": 1,
+                "directiveType": manifest_data["bpmConfig"].get("DirectiveType", 1),
                 "ds": {
                     "BpArgument": table_data[1]["returnObj"]["BpArgument"],
                     "BpDirective": table_data[1]["returnObj"]["BpDirective"],
@@ -226,6 +233,8 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 raise Exception("New BPM is None: Failed to create new BPM")
 
             for key in NOT_IN_MANIFEST:
+                if key == "Body" and manifest_data["bpmConfig"].get("Body"):
+                    continue
                 manifest_data["bpmConfig"][key] = new_bpm[key]
 
             # update the manifest with the data from the bpm
@@ -291,6 +300,34 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         )[1][0]
 
         new_bpm = copy.deepcopy(bpm_to_update)
+        if (
+            manifest_data["bpmConfig"]["DirectiveType"]
+            != bpm_to_update["DirectiveType"]
+        ):
+            # 1, delete old bpm
+            try:
+                self.delete(
+                    entity_type=entity_type,
+                    manifest_data=manifest_data,
+                    manifest_file_path=manifest_file_path,
+                )
+            except Exception as e:
+                raise Exception(f"Could not delete old bpm: {e}")
+
+            # 2, apply new bpm with the new directive type
+            try:
+                response = self.apply(
+                    entity_type=entity_type,
+                    manifest_data=manifest_data,
+                    manifest_file_path=manifest_file_path,
+                    parent_type=manifest_data["epictl"]["parent_type"],
+                    bodyfile=bodyfile,
+                )
+            except Exception as e:
+                raise Exception(f"Could not apply new bpm: {e}")
+
+            return response
+
         for key in manifest_data["bpmConfig"]:
             if key in BPM_KEYS_TO_KEEP:
                 continue
@@ -326,7 +363,6 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
                 new_bpm[key] = manifest_data["bpmConfig"][key]
 
         new_bpm["RowMod"] = "U"
-
         payload = {
             "ds": {
                 "BpDirective": [bpm_to_update, new_bpm],

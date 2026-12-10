@@ -124,3 +124,7 @@ newDataBpm.cs
 old_files/
 
 manifest*.json
+
+out.txt
+out.json
+newDataBpm.*

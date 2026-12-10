@@ -121,7 +121,7 @@ def update(
         "CompilerDiagnostics": compilerDiagnostics if compilerDiagnostics else None,
         "BitFlag": bitFlag if bitFlag and bitFlag > 0 else None,
         "RowMod": rowMod if rowMod else None,
-        "DirectiveType": directiveType if directiveType and directiveType > 0 else None,
+        "DirectiveType": directiveType if isinstance(directiveType, int) else None,
     }
 
     if not entity_data:

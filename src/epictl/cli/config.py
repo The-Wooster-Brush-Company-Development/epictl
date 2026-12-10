@@ -11,36 +11,35 @@ from pathlib import Path
 # epictl config-set 123e4567-e89b-12d3-a456-426614174000
 @app.command()
 def config_set(
-    config_id: str = typer.Argument(..., help="The ID of the config to set as active."),
+    config_id: str = typer.Argument(
+        ..., help="The ID of the config to set as active."
+    ),
 ) -> None:
     """
     Set the active config.
     """
 
-    # set the active config
     e = EpiCtlConfigClient()
     e.set_active_config(config_id)
 
-    # notify the user that the active config has been set
     typer.echo(f"Active config set to: {config_id}")
 
 
 # epictl config-get --output json
 @app.command()
 def config_get(
-    output: str = typer.Option("table", help="Output the configs in JSON format."),
+    output: str = typer.Option(
+        "table", help="Output the configs in JSON format."
+    ),
 ) -> None:
     """
     Get the active config.
     """
-    # get the configuration file contents
     e = EpiCtlConfigClient()
     configs = e.get_all_configs()
 
-    # output the configs as raw json for machine consumption
     if output == "json":
         typer.echo(json.dumps(configs, indent=2))
-    # output the configs as a table
     else:
         configs = [
             {
@@ -49,6 +48,7 @@ def config_get(
                 "Username": config["username"],
                 "Password": "********" if config["password"] else None,
                 "API Key": "********" if config["api_key"] else None,
+                "Company": config["company"],
             }
             for config in configs
         ]
@@ -58,7 +58,9 @@ def config_get(
 # epictl delete-config 123e4567-e89b-12d3-a456-426614174000
 @app.command()
 def config_delete(
-    config_id: str = typer.Argument(..., help="The ID of the config to delete."),
+    config_id: str = typer.Argument(
+        ..., help="The ID of the config to delete."
+    ),
     output: Annotated[
         str | None, typer.Option(help="Output the results in JSON format.")
     ] = "table",
@@ -66,14 +68,16 @@ def config_delete(
     """
     Delete a config.
     """
-    # delete the config
     e = EpiCtlConfigClient()
     try:
         success = e.delete_config(config_id)
         if output == "json":
             typer.echo(
                 json.dumps(
-                    {"success": success, "message": "Config deleted successfully"},
+                    {
+                        "success": success,
+                        "message": "Config deleted successfully",
+                    },
                     indent=2,
                 )
             )
@@ -84,17 +88,30 @@ def config_delete(
                 typer.echo(f"Failed to delete config {config_id}.")
     except Exception as e:
         if output == "json":
-            typer.echo(json.dumps({"success": False, "message": str(e)}, indent=2))
+            typer.echo(
+                json.dumps({"success": False, "message": str(e)}, indent=2)
+            )
         else:
             typer.echo(f"Failed to delete config {config_id}: {e}")
 
 
 @app.command()
 def config_create(
-    base_url: Annotated[str, typer.Option(..., help="The base URL of the config.")],
-    username: Annotated[str, typer.Option(..., help="The username of the config.")],
-    password: Annotated[str, typer.Option(..., help="The password of the config.")],
-    api_key: Annotated[str, typer.Option(..., help="The API key of the config.")],
+    base_url: Annotated[
+        str, typer.Option(..., help="The base URL of the config.")
+    ],
+    username: Annotated[
+        str, typer.Option(..., help="The username of the config.")
+    ],
+    password: Annotated[
+        str, typer.Option(..., help="The password of the config.")
+    ],
+    api_key: Annotated[
+        str, typer.Option(..., help="The API key of the config.")
+    ],
+    company: Annotated[
+        str, typer.Option(..., help="The company of the config.")
+    ],
     output: Annotated[
         str | None, typer.Option(help="Output the results in JSON format.")
     ] = "table",
@@ -102,7 +119,6 @@ def config_create(
     """
     Create a new config.
     """
-    # create the config
     e = EpiCtlConfigClient()
     success, config_id = e.upsert_config(
         {
@@ -110,6 +126,7 @@ def config_create(
             "username": username,
             "password": password,
             "api_key": api_key,
+            "company": company,
         }
     )
     if output == "json":
@@ -143,7 +160,6 @@ def config_active(
     """
     Get the active config.
     """
-    # get the active config
     e = EpiCtlConfigClient()
     try:
         config = e.load_config()

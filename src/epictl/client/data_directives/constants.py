@@ -1,7 +1,7 @@
 BPM_KEYS_TO_KEEP = [
     "BpMethodCode",
-    "DirectiveID",
-    "DirectiveType",
+    "DirectiveID", 
+    "DirectiveType", 
     "SysRevID",
     "SysRowID",
 ]
