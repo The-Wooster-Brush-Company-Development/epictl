@@ -128,3 +128,4 @@ manifest*.json
 out.txt
 out.json
 newDataBpm.*
+dataManifest.json

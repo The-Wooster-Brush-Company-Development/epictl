@@ -124,7 +124,6 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
         manifest_file_path: Path,
         parent_type: str,
         bodyfile: Path | None,
-        entity_data,
     ) -> tuple[dict | None, bool]:
         """Apply an entity to the Epicor system.
 
@@ -178,7 +177,11 @@ class EpiCtlClientMethodDirectivesMutators(EpiCtlClientMutatorsInterface):
             # send api request to create a new bpm
             payload = {
                 "bpMethodCode": bom_data[0][0]["BpMethodCode"],
-                "directiveType": entity_data['DirectiveType'] if entity_data['DirectiveType'] is not None else 1,
+                "directiveType": (
+                    1
+                    if manifest_data["bpmConfig"].get("DirectiveType") is None
+                    else manifest_data["bpmConfig"]["DirectiveType"]
+                ),
                 "ds": bom_data[1],
                 "source": bom_data[0][0]["Source"],
             }

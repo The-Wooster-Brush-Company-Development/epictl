@@ -1,7 +1,4 @@
-import typer
 import pathlib
-from typing import Annotated
-
 from ..interfaces import EpiCtlCliMutatorsInterface
 
 
@@ -41,6 +38,7 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
         entity_type: str,
         response: dict,
         updated: bool,
+        result: bool,
     ) -> None:
         """Apply an entity to the Epicor system.
 
@@ -52,9 +50,15 @@ class EpiCtlCliMethodDirectivesMutators(EpiCtlCliMutatorsInterface):
             epictl apply bpm --file manifest.json --bodyfile <body_code_file_path>
         """
         if updated:
-            message = (
-                f"Entity {response['Name']} of type {entity_type} has been applied."
-            )
+            if result:
+                message = (
+                    f"Entity {response['Name']} of type {entity_type} has been applied.",
+                    response,
+                )
+            else:
+                message = (
+                    f"Entity {response['Name']} of type {entity_type} has been applied."
+                )
         else:
             message = (
                 f"Entity {response['Name']} of type {entity_type} has not been applied."

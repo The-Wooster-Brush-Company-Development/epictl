@@ -162,6 +162,9 @@ def apply(
     output: Annotated[
         str, typer.Option(help="The output format of the response. (json or text)")
     ] = "table",
+    result: Annotated[
+        bool | None, typer.Option(help="Whether to print the result.")
+    ] = False,
 ) -> None:
     """Apply an entity to the Epicor system.
 
@@ -196,11 +199,18 @@ def apply(
 
     try:
         cli = get_epictl_cli(parent_type)
-        result = cli.apply(response=response, updated=updated, entity_type=entity_type)
+        cli_response = cli.apply(
+            response=response, updated=updated, entity_type=entity_type, result=result
+        )
         if output == "json":
-            typer.echo(json.dumps(result, indent=2))
+            typer.echo(json.dumps(cli_response, indent=2))
         else:
-            typer.echo(result["message"])
+            if result and updated:
+                typer.echo(cli_response["message"][0])
+                if cli_response["message"][1]:
+                    typer.echo(json.dumps(cli_response["message"][1], indent=2))
+            else:
+                typer.echo(cli_response["message"])
     except Exception as e:
         typer.secho(f"Error formatting response for application: {e}", err=True)
         raise typer.Exit(1)

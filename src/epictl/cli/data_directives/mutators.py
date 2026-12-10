@@ -42,6 +42,7 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
         entity_type: str,
         response: dict,
         updated: bool,
+        result: bool,
     ) -> None:
         """Apply an entity to the Epicor system.
 
@@ -53,9 +54,15 @@ class EpiCtlCliDataDirectivesMutators(EpiCtlCliMutatorsInterface):
             epictl apply bpm
         """
         if updated:
-            message = (
-                f"Entity {response['Name']} of type {entity_type} has been applied."
-            )
+            if result:
+                message = (
+                    f"Entity {response['Name']} of type {entity_type} has been applied.",
+                    response,
+                )
+            else:
+                message = (
+                    f"Entity {response['Name']} of type {entity_type} has been applied."
+                )
         else:
             message = (
                 f"Entity {response['Name']} of type {entity_type} has not been applied."

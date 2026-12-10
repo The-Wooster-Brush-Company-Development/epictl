@@ -164,25 +164,6 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
         is_created = True
         bpm_id = manifest_data["bpmConfig"].get("DirectiveID", "")
 
-        # print(f"old manifest data: {json.dumps(table_data[1], indent=2)}")
-
-        # if bpm_id:  # if the bpm id is not empty
-        #     try:
-        #         self.describe(
-        #             entity_type=entity_type,
-        #             entity_id=bpm_id,
-        #             parent_type=parent_type,
-        #             parent_id=manifest_data["epictl"]["tableId"],
-        #         )[1][0]
-        #     except Exception as e:
-        #         if "not found" in str(e):
-        #             is_created = False  # if error, bpm has not been created yet
-        #         else:
-        #             raise Exception(f"Error getting bpm to update: {e}")
-
-        # print(json.dumps(table_data, indent=2))
-        # print("--------------------------------")
-
         try:
             self.describe(
                 entity_type=entity_type,
@@ -203,7 +184,11 @@ class EpiCtlClientDataDirectivesMutators(EpiCtlClientMutatorsInterface):
 
             payload = {
                 "bpMethodCode": table_data[0][0]["BpMethodCode"],
-                "directiveType": manifest_data["bpmConfig"].get("DirectiveType", 1),
+                "directiveType": (
+                    1
+                    if manifest_data["bpmConfig"].get("DirectiveType") is None
+                    else manifest_data["bpmConfig"]["DirectiveType"]
+                ),
                 "ds": {
                     "BpArgument": table_data[1]["returnObj"]["BpArgument"],
                     "BpDirective": table_data[1]["returnObj"]["BpDirective"],
